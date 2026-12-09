@@ -1,0 +1,21 @@
+{
+ "name": "全球雪場滑雪",
+ "short_name": "雪場滑雪",
+ "start_url": "./index.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f4f8fc",
+ "theme_color": "#e0262f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
