@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 .prog{position:absolute;right:12px;top:60px;bottom:60px;width:8px;border-radius:9px;background:rgba(12,24,38,.18);pointer-events:none}
 .prog i{position:absolute;left:0;right:0;top:0;height:0;border-radius:9px;background:var(--red)}
 .pause{position:absolute;top:8px;right:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(12,24,38,.72);color:#fff;font-weight:700}
+
 .toast{position:absolute;left:50%;top:18%;transform:translate(-50%,-8px);padding:8px 16px;border-radius:14px;color:#fff;font-weight:900;font-size:18px;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:86%;background:var(--pine)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .tap{position:absolute;bottom:14px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff;background:rgba(12,24,38,.28);pointer-events:none;transition:background .1s}
@@ -94,7 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
     <p class="lbl">雪褲・手套</p><div class="row" id="cp"></div>
     <p class="lbl">板子顏色</p><div class="row" id="cb"></div></div>
   <div><h3>護具 <small id="padn"></small></h3><div class="pads" id="pads"></div></div>
-  <p class="note">操作：預設用手指滑動，往上推加速、往下拉剎車、左右滑轉彎；也可以改成點按兩側或傾斜手機。電腦用方向鍵，上加速、下剎車。3D 雪道與遠山是依各雪場特色設計的遊戲場景，並非實際地形資料。真的去滑雪時，請記得戴上安全帽和護具。</p>
+  <p class="note">操作：輕點畫面（點按兩側模式時點中間）或按空白鍵可以跳過岩石和雪包（樹太高跳不過）。預設用手指滑動，往上推加速、往下拉剎車、左右滑轉彎；也可以改成點按兩側或傾斜手機。電腦用方向鍵，上加速、下剎車。3D 雪道與遠山是依各雪場特色設計的遊戲場景，並非實際地形資料。真的去滑雪時，請記得戴上安全帽和護具。</p>
 </section>
 </div>
 
@@ -211,14 +212,14 @@ const clamp1=v=>Math.max(-1,Math.min(1,v));
 const dragSteer=()=>drag&&S.ctl==='swipe'?clamp1((drag.x-drag.x0)/70):null;
 const thr=()=>{const k=keys.u-keys.dn;if(k)return k;if(!drag)return 0;const v=clamp1(-(drag.y-drag.y0)/70);return Math.abs(v)<.12?0:v};
 const inp=()=>{const ds=dragSteer();if(ds!==null){$('tl').classList.toggle('on',ds<-.15);$('tr').classList.toggle('on',ds>.15);return ds}let l=keys.l,r=keys.r;ptr.forEach(v=>{if(v<0)l=1;else r=1});let d=r-l;if(!d&&S.ctl==='tilt'&&tilt!==null&&Math.abs(tilt)>.08)d=tilt;$('tl').classList.toggle('on',d<-.1);$('tr').classList.toggle('on',d>.1);return d};
-addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w'){keys.u=1;if(G.st==='play')e.preventDefault()}if(e.key==='ArrowDown'||e.key==='s'){keys.dn=1;if(G.st==='play')e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='a'){keys.l=1;if(G.st==='play')e.preventDefault()}if(e.key==='ArrowRight'||e.key==='d'){keys.r=1;if(G.st==='play')e.preventDefault()}if(e.key===' '&&G.st==='menu'){e.preventDefault();start()}});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w'){keys.u=1;if(G.st==='play')e.preventDefault()}if(e.key==='ArrowDown'||e.key==='s'){keys.dn=1;if(G.st==='play')e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='a'){keys.l=1;if(G.st==='play')e.preventDefault()}if(e.key==='ArrowRight'||e.key==='d'){keys.r=1;if(G.st==='play')e.preventDefault()}if(e.key===' '&&G.st==='play'){e.preventDefault();G.jr=true}if(e.key===' '&&G.st==='menu'){e.preventDefault();start()}});
 addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')keys.u=0;if(e.key==='ArrowDown'||e.key==='s')keys.dn=0;if(e.key==='ArrowLeft'||e.key==='a')keys.l=0;if(e.key==='ArrowRight'||e.key==='d')keys.r=0});
 const stg=$('stage');
 const side=e=>e.clientX-stg.getBoundingClientRect().left<W/2?-1:1;
 const rel=e=>{const b=stg.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-stg.addEventListener('pointerdown',e=>{if(e.target.closest('button,.panel'))return;if(S.ctl!=='touch'){if(!drag){const[x,y]=rel(e);drag={id:e.pointerId,x0:x,y0:y,x,y};try{stg.setPointerCapture(e.pointerId)}catch(_){}}return}ptr.set(e.pointerId,side(e))});
+stg.addEventListener('pointerdown',e=>{if(e.target.closest('button,.panel'))return;if(S.ctl!=='touch'){if(!drag){const[x,y]=rel(e);drag={id:e.pointerId,x0:x,y0:y,x,y,t0:performance.now()};try{stg.setPointerCapture(e.pointerId)}catch(_){}}return}{const[x]=rel(e);if(x>W/3&&x<W*2/3){if(G.st==='play')G.jr=true;return}}ptr.set(e.pointerId,side(e))});
 stg.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){const[x,y]=rel(e);drag.x=x;drag.y=y;return}if(ptr.has(e.pointerId))ptr.set(e.pointerId,side(e))});
-['pointerup','pointercancel','pointerleave'].forEach(t=>stg.addEventListener(t,e=>{if(drag&&drag.id===e.pointerId&&t!=='pointerleave')drag=null;ptr.delete(e.pointerId)}));
+['pointerup','pointercancel','pointerleave'].forEach(t=>stg.addEventListener(t,e=>{if(drag&&drag.id===e.pointerId&&t!=='pointerleave'){if(t==='pointerup'&&G.st==='play'&&performance.now()-drag.t0<230&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<12)G.jr=true;drag=null}ptr.delete(e.pointerId)}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.st==='play')pause()});
 
 let tt;function toast(t,c){const el=$('toast');el.textContent=t;el.style.background=c||'';el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1400)}
@@ -229,7 +230,7 @@ const padList=()=>PADS.filter(p=>S.pad[p.k]).map(p=>p.n).join('、')||'沒有穿
 const dTag=()=>`<span class="dot" style="background:${DF[S.d].c}"></span>${DF[S.d].n}`;
 function menu(kind){
   ov.hidden=false;$('pause').hidden=true;const r=R[S.r],b=best(S.r,S.d);let h='';
-  if(kind==='start')h=`<p class="k">${r.p}・${dTag()}・${S.g==='board'?'單板 '+(S.st==='goofy'?'Goofy':'Regular'):'雙板'}</p><h2>${r.n}</h2><p class="k">路線：${RT().name}（${RT().n}）</p><p>${r.d}</p><p class="k">護具：${padList()}</p>${b?`<p class="k">最佳紀錄：${b.t.toFixed(1)} 秒・${b.s} 分</p>`:''}<p class="k">${S.ctl==='tilt'?'傾斜手機轉彎・手指上推加速、下拉剎車':S.ctl==='swipe'?'手指上推加速、下拉剎車、左右滑轉彎':'按住畫面左右兩側或方向鍵轉彎'}</p><button class="big" data-act="go">開始滑行</button>`;
+  if(kind==='start')h=`<p class="k">${r.p}・${dTag()}・${S.g==='board'?'單板 '+(S.st==='goofy'?'Goofy':'Regular'):'雙板'}</p><h2>${r.n}</h2><p class="k">路線：${RT().name}（${RT().n}）</p><p>${r.d}</p><p class="k">護具：${padList()}</p>${b?`<p class="k">最佳紀錄：${b.t.toFixed(1)} 秒・${b.s} 分</p>`:''}<p class="k">${S.ctl==='tilt'?'傾斜手機轉彎・手指上推加速、下拉剎車':S.ctl==='swipe'?'手指上推加速、下拉剎車、左右滑轉彎・輕點畫面跳躍':'按住畫面左右兩側或方向鍵轉彎'}</p><button class="big" data-act="go">開始滑行</button>`;
   if(kind==='pause')h=`<h2>暫停中</h2><p>${r.n}・已滑 ${Math.round(G.y)} / ${L} 公尺</p><button class="big" data-act="resume">繼續滑</button><button class="ghost" data-act="quit">回到選單</button>`;
   if(kind==='end'){const nb=!b||G.t<b.t;h=`<p class="k">${r.n}・${dTag()}</p><h2>抵達終點！</h2>${nb?'<p class="k" style="color:var(--red)">新的最快紀錄</p>':''}<div class="stats"><div><b>${G.t.toFixed(1)}</b><small>秒</small></div><div><b>${G.sc}</b><small>分數</small></div><div><b>${G.cr}</b><small>摔倒次數</small></div><div><b>${G.gh}/${G.gt}</b><small>旗門</small></div><div><b>${G.jp}</b><small>完美落地</small></div><div><b>${G.sv}</b><small>護具保護</small></div></div><p>${G.sv?`護具幫你擋下了 ${G.sv} 次重摔。`:G.cr?'下次試試多戴一點護具，倒地時間會短很多。':'一次都沒摔，漂亮！'}</p><button class="big" data-act="go">再滑一次</button><button class="ghost" data-act="quit">換雪場或裝備</button>`}
   ov.innerHTML=`<div class="panel">${h}</div>`;ov.classList.toggle('show',kind==='start');
@@ -251,13 +252,14 @@ function crash(type,o){
   G.stun=st;G.v*=.15;if(o){const dx=G.x-o.x||.1;G.x+=Math.sign(dx)*1.3}
 }
 function land(){
+  const ol=G.ollie;G.ollie=false;if(ol){if(Math.abs(G.a)>.8){if(S.pad.knee){G.v*=.8;G.sv++;toast('落地有點歪，護膝幫你穩住','#1f5a46')}else crash('land')}return}
   if(Math.abs(G.a)>.42){if(S.pad.knee){G.v*=.7;G.sv++;toast('落地有點歪，護膝幫你穩住','#1f5a46')}else crash('land')}
   else{G.jp++;G.sc+=150;toast('完美落地 +150','#2b6fdb')}
 }
 function step(dt){
   const dir=inp();
   if(G.cd>0){G.cd-=dt;const n=Math.ceil(G.cd);if(n!==G.cdn){G.cdn=n;toast(n>0?String(n):"出發！","#1f5a46")}if(G.cd<=0)G.v=5;return}
-  G.t+=dt;const D=DF[S.d],r=R[S.r];
+  G.t+=dt;if(G.jr){G.jr=false;if(G.air<=0&&G.stun<=0){G.air=G.airT=.55+Math.min(.2,G.v*.01);G.ollie=true}}const D=DF[S.d],r=R[S.r];
   if(G.stun>0){G.stun-=dt;G.v=Math.max(0,G.v-15*dt);G.a*=.9}
   else{
     const ds=dragSteer();if(ds!==null)G.a+=(ds*1.25-G.a)*Math.min(1,3.5*dt);else{G.a+=dir*2.5*dt;if(!dir)G.a-=G.a*.7*dt}G.a=Math.max(-1.45,Math.min(1.45,G.a));
@@ -273,6 +275,7 @@ function step(dt){
     if(o.t==='gate'){if(G.y>=o.y){o.done=true;if(Math.abs(G.x-o.x)<2.6){G.gh++;const p=Math.round(100*(1+G.combo*.2));G.combo++;G.sc+=p;toast(`通過旗門 +${p}`,o.c)}else{G.combo=0;toast('漏掉旗門','#5b6b7a')}}continue}
     if(o.t==='flake'){if(d<1){o.done=true;G.fl++;G.sc+=20}continue}
     if(o.t==='bun'){if(d<1){o.done=true;G.sc+=50;toast('溫泉饅頭 +50','#b0703a')}continue}
+    if(hit&&G.air>0&&G.ollie&&G.stun<=0){if(o.t==='rock'||o.t==='mogul'){o.done=true;G.sc+=50;toast(`跳過${o.t==='rock'?'岩石':'雪包'} +50`,'#2b6fdb');continue}if(o.t==='tree'||o.t==='monster'){G.air=0;G.ollie=false;o.done=true;crash(o.t,o);continue}}
     if(G.air>0||G.stun>0||!hit)continue;
     o.done=true;
     if(o.t==='jump'){G.air=G.airT=Math.min(1.3,.35+G.v*.045);toast('起跳！','#2b6fdb')}
