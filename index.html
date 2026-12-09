@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>全球雪場滑雪</title>
+<title>全球雪場滑雪 真實雪道版</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#e0262f"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 /* VOICE: playful winter-trip game, bright and crisp
@@ -23,12 +23,18 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 .top h1 b{color:var(--red)}.top p{margin:0;color:var(--mute);font-size:14px}
 .stage{position:relative;display:block;width:100%;height:min(74vh,640px);min-height:420px;border-radius:18px;background:linear-gradient(#4f8fdc,#9cc4ec 45%,#dfeaf4 62%);box-shadow:0 10px 30px -12px rgba(16,40,70,.45);touch-action:none;user-select:none;-webkit-user-select:none}
 .stage canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block;border-radius:18px}
-.hud{position:absolute;top:10px;left:10px;right:70px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
-.hud span{background:rgba(12,24,38,.72);color:#fff;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hname{position:absolute;top:8px;left:8px;max-width:calc(100% - 140px);background:rgba(255,255,255,.88);color:#10202c;font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.htime{position:absolute;top:44px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+.htime b{display:inline-block;background:rgba(255,255,255,.9);color:#10202c;font:900 24px/1 ui-monospace,Menlo,monospace;padding:7px 14px;border-radius:999px;font-variant-numeric:tabular-nums}
+.htime small{display:block;margin-top:4px;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.stage canvas.mini{position:absolute;top:8px;right:8px;left:auto;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 2px 10px rgba(0,0,0,.2);pointer-events:none}
+.hscore{position:absolute;top:118px;right:8px;width:104px;background:rgba(255,255,255,.85);color:#10202c;border-radius:12px;padding:4px 10px;text-align:right;pointer-events:none}
+.hscore small{display:block;font-size:12px;color:#4b5f70}.hscore b{font:900 20px/1.1 ui-monospace,Menlo,monospace}
+.hspeed{position:absolute;left:8px;bottom:8px;min-width:150px;background:rgba(255,255,255,.88);color:#10202c;border-radius:14px;padding:6px 12px 8px;pointer-events:none}
+.hspeed b{font:900 32px/1 ui-monospace,Menlo,monospace}.hspeed span{font-size:13px;margin-left:4px;color:#4b5f70}
+.hspeed small{display:block;font-size:12px;color:#4b5f70;margin-top:2px;white-space:nowrap}.hspeed i{display:block;height:4px;border-radius:4px;background:#d5dfe8;margin-top:5px;overflow:hidden}.hspeed i em{display:block;height:100%;width:0;background:#1f8a5b}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#10202c;font-weight:700}
-.prog{position:absolute;right:12px;top:60px;bottom:60px;width:8px;border-radius:9px;background:rgba(12,24,38,.18);pointer-events:none}
-.prog i{position:absolute;left:0;right:0;top:0;height:0;border-radius:9px;background:var(--red)}
-.pause{position:absolute;top:8px;right:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(12,24,38,.72);color:#fff;font-weight:700}
+.pause{position:absolute;bottom:10px;right:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(12,24,38,.72);color:#fff;font-weight:700}
 
 .toast{position:absolute;left:50%;top:18%;transform:translate(-50%,-8px);padding:8px 16px;border-radius:14px;color:#fff;font-weight:900;font-size:18px;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:86%;background:var(--pine)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -46,11 +52,11 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5)}
 </style>
 <div class="wrap">
-<header class="top"><h1>全球雪場<b>滑雪</b></h1><p id="sub">3D 滑雪・選雪場、換裝、戴好護具再出發</p></header>
+<header class="top"><h1>全球雪場<b>滑雪</b></h1><p id="sub">真實地形・OpenStreetMap 真實雪道</p></header>
 <div class="stage" id="stage">
   <canvas id="gl"></canvas><canvas id="fx"></canvas>
-  <div class="hud"><span id="hT">0.0 秒</span><span id="hV">0 km/h</span><span id="hS">0 分</span></div>
-  <div class="prog"><i id="hP"></i></div>
+  <div class="hname" id="hN"></div><div class="htime"><b id="hT">0:00.0</b><small id="hM"></small></div><canvas class="mini" id="mini"></canvas><div class="hscore"><small>分數</small><b id="hS">0</b></div>
+  <div class="hspeed"><b id="hV">0</b><span>km/h</span><small id="hR"></small><i><em id="hP"></em></i></div>
   <div class="toast" id="toast"></div>
   <div class="tap l" id="tl">◀</div><div class="tap r" id="tr">▶</div>
   <button class="pause" id="pause" hidden>暫停</button>
@@ -86,8 +92,8 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 </style>
 <section class="opts" id="opts">
   <div><h3>雪場 <small id="rdesc"></small></h3><div class="scroll" id="resorts"></div></div>
-  <div><h3>路線 <small>依雪場特色設計的遊戲路線</small></h3><div class="rts" id="routes"></div></div>
-  <div><h3>雪道難度 <small>以綠、紅、黑標示難度</small></h3><div class="row" id="diffs"></div></div>
+  <div><h3>雪道 <small id="pstat">載入中…</small></h3><div class="rts" id="routes"></div></div>
+  <div><h3>篩選難度</h3><div class="row" id="diffs"></div></div>
   <div><h3>板具</h3><div class="row" id="gears"></div><div id="stance"></div></div>
   <div><h3>操作方式</h3><div class="row" id="ctls"></div><p class="note" id="ctlmsg" style="margin-top:6px"></p></div>
   <div><h3>服裝</h3>
@@ -95,7 +101,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
     <p class="lbl">雪褲・手套</p><div class="row" id="cp"></div>
     <p class="lbl">板子顏色</p><div class="row" id="cb"></div></div>
   <div><h3>護具 <small id="padn"></small></h3><div class="pads" id="pads"></div></div>
-  <p class="note">操作：輕點畫面（點按兩側模式時點中間）或按空白鍵可以跳過岩石和雪包（樹太高跳不過）。預設用手指滑動，往上推加速、往下拉剎車、左右滑轉彎；也可以改成點按兩側或傾斜手機。電腦用方向鍵，上加速、下剎車。3D 雪道與遠山是依各雪場特色設計的遊戲場景，並非實際地形資料。真的去滑雪時，請記得戴上安全帽和護具。</p>
+  <p class="note">操作：手指上推加速、下拉剎車、左右滑轉彎，輕點畫面跳躍；電腦用方向鍵和空白鍵。地形與雪道是真實資料：地圖資料 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（ODbL）；高程：AWS Terrain Tiles（Mapzen，含 SRTM、GMTED 等來源）。雪道名稱與路線以 OpenStreetMap 為準，可能與雪場現況不同。真的去滑雪時，請戴好安全帽和護具。</p>
 </section>
 </div>
 
@@ -126,9 +132,9 @@ const RTS=[[['cruise','羊蹄山景觀道'],['trees','粉雪樹林'],['park','�
  [['steep','峭壁溝槽'],['mogul','雪包挑戰'],['cruise','寬廣巡航道']],[['cruise','冰河長滑道'],['steep','馬特洪峰陡坡'],['gate','旗門賽道']],[['steep','白朗峰陡坡'],['cruise','山谷長滑道'],['mogul','雪包挑戰']],
  [['mogul','雪包天堂'],['steep','陡坡挑戰'],['cruise','寬廣巡航道']],[['park','地形公園'],['cruise','湖景巡航道'],['steep','岩稜陡坡']],[['steep','安地斯陡坡'],['cruise','湖景巡航道'],['gate','旗門賽道']]];
 const RT=()=>{const a=RTS[S.r][Math.min(S.rt||0,RTS[S.r].length-1)];return Object.assign({},RTT[a[0]],{t:a[0],name:a[1]})};
-let CSEED=0,RP=null,HW=12.6;
-const cxz=z=>{if(!RP)return 0;const k=Math.min(1,Math.max(0,z/70));return k*k*(3-2*k)*RP.amp*(Math.sin(z/95+CSEED)+.5*Math.sin(z/38+CSEED*2))};
-const SLP=()=>DF[S.d].sl+(RP?RP.sl:0);
+let CSEED=0,RP=null;
+const cxz_old=z=>{if(!RP)return 0;const k=Math.min(1,Math.max(0,z/70));return k*k*(3-2*k)*RP.amp*(Math.sin(z/95+CSEED)+.5*Math.sin(z/38+CSEED*2))};
+
 const DF=[{n:'初級',c:'#2e9b4f',len:800,sl:.17,dn:.7},{n:'中級',c:'#e0262f',len:1200,sl:.23,dn:1},{n:'上級',c:'#1a1a1a',len:1600,sl:.3,dn:1.35}];
 const CJ=['#e0262f','#2b6fdb','#f2b705','#1f8a5b','#ff6fa5','#f5f5f5','#26303b','#ff7a1a'];
 const CP=['#1d2b3a','#4a4f57','#efe9dc','#2f5d3a','#7a3b2a','#2b6fdb'];
@@ -138,10 +144,10 @@ const PST={helmet:{c:PC,t:[['cat','貓耳'],['bunny','兔耳'],['bear','熊耳']
   hip:{c:['#7cc98f','#c9905e','#ff6f7d','#ffb3c7','#8fd3ff'],t:[['turtle','烏龜殼'],['bear','小熊屁屁'],['berry','草莓'],['std','素面']]},knee:{c:PC,t:[['heart','愛心貼'],['star','星星貼'],['std','素面']]},wrist:{c:PC,t:[['heart','愛心貼'],['star','星星貼'],['std','素面']]}};
 const PN=Object.fromEntries(PADS.map(p=>[p.k,p.n]));
 const CR={tree:['撞到樹','helmet',1.8],monster:['撞到樹冰','helmet',1.8],rock:['撞到岩石','hip',1.5],mogul:['雪包摔倒','wrist',1.3],land:['落地失敗','knee',1.5]};
-let S={rt:0,st:'regular',brk:'auto',ps:{helmet:{c:'#ffb3c7',t:'cat'},goggles:{c:'#ff8ab8',t:'big'},hip:{c:'#7cc98f',t:'turtle'},knee:{c:'#bfe3ff',t:'heart'},wrist:{c:'#bfe3ff',t:'star'}},r:0,d:0,g:'board',ctl:'swipe',j:'#e0262f',p:'#1d2b3a',b:'#2b6fdb',pad:{helmet:true,goggles:true,hip:false,knee:false,wrist:false}};
+let S={f:'all',pid:0,rt:0,st:'regular',brk:'auto',ps:{helmet:{c:'#ffb3c7',t:'cat'},goggles:{c:'#ff8ab8',t:'big'},hip:{c:'#7cc98f',t:'turtle'},knee:{c:'#bfe3ff',t:'heart'},wrist:{c:'#bfe3ff',t:'star'}},r:0,d:0,g:'board',ctl:'swipe',j:'#e0262f',p:'#1d2b3a',b:'#2b6fdb',pad:{helmet:true,goggles:true,hip:false,knee:false,wrist:false}};
 try{const s=JSON.parse(localStorage.getItem('skiWorld')||'null');if(s&&s.pad){const ps=S.ps;S=Object.assign(S,s,{pad:Object.assign(S.pad,s.pad)});S.ps=ps;if(s.ps)for(const k in ps)Object.assign(ps[k],s.ps[k]||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem('skiWorld',JSON.stringify(S))}catch(e){}};
-const best=(r,d,v)=>{const key='skiWBest'+r+'_'+d+'_'+(S.rt||0);try{if(v)localStorage.setItem(key,JSON.stringify(v));return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}};
+const best=(r,d,v)=>{const key='skiReal'+r+'_'+S.pid;try{if(v)localStorage.setItem(key,JSON.stringify(v));return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let brkEdge=null;const edgeNow=()=>S.brk==='auto'?(brkEdge||'heel'):S.brk;
 
@@ -150,8 +156,9 @@ const sw=(list,key)=>list.map(c=>`<button class="sw" data-k="${key}" data-v="${c
 function ui(){
   $('resorts').innerHTML=R.map((r,i)=>`<button class="rc" data-r="${i}" aria-pressed="${S.r===i}"><b>${r.n}</b><span>${r.p}・${r.tag}</span><i></i></button>`).join('');
   $('rdesc').textContent=R[S.r].p+'・'+R[S.r].tag;
-  $('routes').innerHTML=RTS[S.r].map((a,i)=>`<button class="rt" data-rt="${i}" aria-pressed="${(S.rt||0)===i}"><b>${a[1]}</b><em>${RTT[a[0]].n}</em><span>${RTT[a[0]].d}</span></button>`).join('');
-  $('diffs').innerHTML=DF.map((d,i)=>`<button class="sg" data-d="${i}" aria-pressed="${S.d===i}"><span class="dot" style="background:${d.c}"></span>${d.n}</button>`).join('');
+  if(typeof RD!=='undefined'){const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+    $('routes').innerHTML=LOADING?'<p class="note">正在下載這座雪場的真實地形和雪道資料…</p>':LERR?`<p class="note">${esc(LERR)}</p><button class="sg" data-retry="1">重試</button>`:RD?RD.pistes.filter(p=>S.f==='all'||p.diff===+S.f).slice(0,40).map(p=>`<button class="rt" data-pid="${p.id}" aria-pressed="${p.id===S.pid}"><b>${esc(p.name)}</b><em style="color:${DIFC[p.diff]}">● ${DIFN[p.diff]}</em><span>長 ${(p.len/1000).toFixed(1)} km・落差 ${Math.round(p.drop)} m</span></button>`).join('')||'<p class="note">這個難度沒有雪道，換一個篩選看看。</p>':'';
+    $('diffs').innerHTML=[['all','全部'],['0','初級'],['1','中級'],['2','上級']].map(d=>`<button class="sg" data-f="${d[0]}" aria-pressed="${String(S.f)===d[0]}">${d[0]!=='all'?`<span class="dot" style="background:${DIFC[+d[0]]}"></span>`:''}${d[1]}</button>`).join('')}
   $('gears').innerHTML=[['board','單板 Snowboard'],['ski','雙板 Ski']].map(g=>`<button class="sg" data-g="${g[0]}" aria-pressed="${S.g===g[0]}">${g[1]}</button>`).join('');
   stg.classList.toggle('swm',S.ctl!=='touch');
   $('stance').innerHTML=S.g==='board'?`<p class="lbl">站姿</p><div class="row">${[['regular','Regular（左腳在前）'],['goofy','Goofy（右腳在前）']].map(g=>`<button class="sg" data-st="${g[0]}" aria-pressed="${S.st===g[0]}">${g[1]}</button>`).join('')}</div><p class="lbl">剎車方式（手指下拉或方向鍵下）</p><div class="row">${[['auto','自動判斷'],['heel','後刃（腳跟）'],['toe','前刃（腳尖）']].map(g=>`<button class="sg" data-brk="${g[0]}" aria-pressed="${S.brk===g[0]}">${g[1]}</button>`).join('')}</div><p class="note" style="margin-top:6px">${S.brk==='auto'?'自動：依你剎車時正在轉的方向選刃。往面向的那側轉就用前刃，往背後那側轉或直線滑就用後刃。':S.brk==='toe'?'前刃：身體面向山上、腳尖踩住雪，剎得比較猛，但要壓得住。':'後刃：身體面向山下、腳跟踩住雪，最穩定，適合初學。'}</p>`:'';
@@ -165,9 +172,10 @@ function ui(){
 }
 $('opts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;let regen=false;
-  if(b.dataset.r){S.r=+b.dataset.r;S.rt=0;regen=true}
-  else if(b.dataset.rt){S.rt=+b.dataset.rt;regen=true}
-  else if(b.dataset.d){S.d=+b.dataset.d;regen=true}
+  let ld=false;if(b.dataset.r){if(+b.dataset.r!==S.r){S.r=+b.dataset.r;ld=true}}
+  else if(b.dataset.pid){S.pid=+b.dataset.pid;regen=true}
+  else if(b.dataset.f){S.f=b.dataset.f}
+  else if(b.dataset.retry){ld=true}
   else if(b.dataset.g)S.g=b.dataset.g;
   else if(b.dataset.st)S.st=b.dataset.st;
   else if(b.dataset.brk)S.brk=b.dataset.brk;
@@ -175,30 +183,86 @@ $('opts').addEventListener('click',e=>{
   else if(b.dataset.k)S[b.dataset.k]=b.dataset.v;
   else if(b.dataset.pad)S.pad[b.dataset.pad]=!S.pad[b.dataset.pad];
   else if(b.dataset.ps){const o=S.ps[b.dataset.ps];if(b.dataset.c)o.c=b.dataset.c;if(b.dataset.t)o.t=b.dataset.t}
-  save();ui();if(regen)gen();if(G.st==='menu')menu('start');
+  save();ui();if(ld){loadResort(S.r);return}if(regen){gen();reset()}if(G.st==='menu')menu('start');
 });
 
-/* ---------- course ---------- */
-let O=[],L=800;
-const RAD={tree:.8,monster:1.1,rock:.7,mogul:1,jump:1.5,flake:.9,bun:.9};
+/* ---------- real-world data (OpenStreetMap + AWS Terrain Tiles) ---------- */
+const RLL=[[42.862,140.687,1000],[38.16,140.42,1700],[36.925,138.465,1700],[37.638,128.68,1500],[50.085,-122.92,1800],[39.615,-106.36,3500],[43.592,-110.85,3000],[45.975,7.74,2300],[45.94,6.86,2100],[47.14,10.23,1900],[-45.05,168.81,700],[-32.84,-70.13,0]];
+const DIFN=['初級','中級','上級','未標示'],DIFC=['#2e9b4f','#e0262f','#1a1a1a','#8a97a5'];
+const dOf=t=>{const v=(t['piste:difficulty']||'').toLowerCase();return v==='novice'||v==='easy'?0:v==='intermediate'?1:/advanced|expert|freeride|extreme/.test(v)?2:3};
+let RD=null,LOADING=false,LERR='',PL=null,PS=null,FL=[],TB=new Map(),NB=null;
+const Z13=13,Z12=12;
+const lon2px=(lon,z)=>(lon+180)/360*256*2**z,lat2py=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256*2**z};
+function loadImg(url){return new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>no(new Error('tile'));im.src=url})}
+async function grid(z,cx,cy,prog){const tx=Math.floor(cx/256),ty=Math.floor(cy/256),N=3,W0=256*N,g=new Float32Array(W0*W0),cv2=document.createElement('canvas');cv2.width=cv2.height=256;const cc=cv2.getContext('2d',{willReadFrequently:true});
+  const jobs=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=tx-1+i,Y=ty-1+j;jobs.push(loadImg(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${X}/${Y}.png`).then(im=>{cc.drawImage(im,0,0);const d=cc.getImageData(0,0,256,256).data;for(let p=0;p<65536;p++){const q=p*4;g[(j*256+(p>>8))*W0+i*256+(p&255)]=d[q]*256+d[q+1]+d[q+2]/256-32768}prog()}))}
+  await Promise.all(jobs);return{g,W:W0,ox:(tx-1)*256,oy:(ty-1)*256,z}}
+async function overpass(lat,lon){const q=`[out:json][timeout:30];(way["piste:type"="downhill"](around:5500,${lat},${lon});way["aerialway"](around:5500,${lat},${lon}););out geom;`;
+  for(const ep of['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{const r=await fetch(ep+'?data='+encodeURIComponent(q));if(r.ok)return await r.json()}catch(e){}}throw new Error('osm')}
+function gsample(G0,px,py){const x=px-G0.ox,y=py-G0.oy;if(x<0||y<0||x>=G0.W-1||y>=G0.W-1)return null;const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,W0=G0.W,g=G0.g;
+  const a=g[j*W0+i],b=g[j*W0+i+1],c=g[(j+1)*W0+i],d=g[(j+1)*W0+i+1];return fx>=fy?a+fx*(b-a)+fy*(d-b):a+fx*(d-c)+fy*(c-a)}
+function hraw(x,y){if(!RD)return 0;const p=RD.c13x+x/RD.m13,q=RD.c13y-y/RD.m13;let h=gsample(RD.g13,p,q);if(h===null)h=gsample(RD.g12,p/2,q/2);return h===null?0:h}
+async function loadResort(ri){
+  LOADING=true;LERR='';RD=null;PL=null;PS=null;ui();if(G.st==='menu')menu('start');
+  const[lat,lon]=RLL[ri];let done=0;const tot=18,prog=()=>{done++;$('pstat').textContent=`下載地形 ${done}/${tot}…`};
+  try{
+    $('pstat').textContent='下載雪道資料…';
+    const c13x=lon2px(lon,Z13),c13y=lat2py(lat,Z13);
+    const[osm,g13,g12]=await Promise.all([overpass(lat,lon),grid(Z13,c13x,c13y,prog),grid(Z12,c13x/2,c13y/2,prog)]);
+    if(ri!==S.r)return;
+    const m13=156543.03392*Math.cos(lat*Math.PI/180)/2**Z13;
+    RD={c13x,c13y,m13,g13,g12,pistes:[],lifts:[]};
+    const toXY=(la,lo)=>[(lon2px(lo,Z13)-c13x)*m13,-(lat2py(la,Z13)-c13y)*m13];
+    let un=0;
+    for(const el of osm.elements||[]){if(el.type!=='way'||!el.geometry)continue;const t=el.tags||{};let pts=el.geometry.map(p=>toXY(p.lat,p.lon));
+      if(pts.some(p=>Math.abs(p[0])>4200||Math.abs(p[1])>4200))continue;
+      let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+      if(t.aerialway){if(/station|pylon|goods/.test(t.aerialway))continue;RD.lifts.push({pts,kind:t.aerialway,name:t.name||''});continue}
+      if(t.area==='yes'||len<150)continue;const cl=pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1];if(cl)continue;
+      let h0=hraw(...pts[0]),h1=hraw(...pts[pts.length-1]);if(h1>h0){pts.reverse();[h0,h1]=[h1,h0]}if(h0-h1<15)continue;
+      const nm=t['name:zh']||t['name:zh-Hant']||t.name||t['name:ja']||t['name:en']||t.ref||'';
+      RD.pistes.push({id:el.id,name:nm||`未命名雪道（起點海拔 ${Math.round(h0)} m）`,named:!!nm,diff:dOf(t),pts,len,drop:h0-h1,top:h0})}
+    RD.pistes.sort((a,b)=>b.len-a.len);
+    if(!RD.pistes.length)throw new Error('none');
+    if(!RD.pistes.some(p=>p.id===S.pid))S.pid=(RD.pistes.find(p=>p.diff===0)||RD.pistes[0]).id;
+    LOADING=false;$('pstat').textContent=`OpenStreetMap 上找到 ${RD.pistes.length} 條雪道、${RD.lifts.length} 條纜車`;ui();gen();reset();if(G.st==='menu')menu('start');
+  }catch(e){if(ri!==S.r)return;LOADING=false;LERR=e.message==='none'?'這座雪場在 OpenStreetMap 上沒有找到可滑的雪道資料。':e.message==='osm'?'雪道資料下載失敗（OpenStreetMap 伺服器忙碌），請稍後重試。':'地形資料下載失敗，請確認網路後重試。';$('pstat').textContent=LERR;ui();if(G.st==='menu')menu('start')}
+}
+const curP=()=>RD&&RD.pistes.find(p=>p.id===S.pid);
+/* ---------- course from real piste ---------- */
+let O=[],L=800,REG=null;
+const RAD={tree:.8,monster:1.1,rock:.9,flake:1.4};
+const angd=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
+const pdir=k=>PL?Math.atan2(PL.dx[k],PL.dy[k]):0;
 function gen(){
-  const D=DF[S.d],r=R[S.r];RP=RT();HW=RP.w;CSEED=Math.random()*6;L=Math.round(D.len*RP.len);O=[];const clr=[];const C=cxz,W1=HW-1.1;
-  const add=(t,x,y,ex)=>O.push(Object.assign({t,x,y,done:false},ex||{}));
-  let side=1;for(let y=70;y<L-40;y+=(46+rnd(0,16))/RP.gate){const gx=C(y)+side*rnd(2.5,Math.max(3,HW-5));side=-side;add('gate',gx,y,{c:side>0?'#e0262f':'#2b6fdb'});clr.push([y-6,y+5,gx-3.6,gx+3.6])}
-  for(let y=150;y<L-60;y+=(190+rnd(0,80))/RP.jump){const jx=C(y)+rnd(-(HW-5),HW-5);add('jump',jx,y);clr.push([y-16,y+18,jx-4,jx+4])}
-  const mg=r.sp==='mogul'?1:0;
-  const mgs=RP.mog+(mg?1:0)+(S.d>0?.6:0);if(mgs>0)for(let y=220;y<L-80;y+=Math.max(60,300/mgs)){const n=Math.round((8+S.d*6)*Math.min(2,mgs));for(let i=0;i<n;i++){const yy=y+rnd(0,30);add('mogul',C(yy)+rnd(-(HW-1),HW-1),yy)}}
-  for(let y=110;y<L-30;y+=72/RP.fl){const cx=C(y)+rnd(-(HW-3),HW-3);for(let i=0;i<5;i++)add('flake',cx+Math.sin(i*.9)*2,y+i*3);clr.push([y-2,y+15,cx-3.5,cx+3.5])}
-  if(r.sp==='onsen')for(let y=140;y<L-20;y+=130){const bx=C(y)+rnd(-(HW-2),HW-2);add('bun',bx,y);clr.push([y-3,y+3,bx-2,bx+2])}
-  const td=r.tree*D.dn*RP.tree,rd=r.rock*D.dn*RP.rock,tt=()=>r.sp==='monster'&&Math.random()<.6?'monster':'tree';
-  for(let y=-20;y<L+40;y+=2.6){add(tt(),C(y)-rnd(HW+.7,HW+2.9),y,{deco:1});add(tt(),C(y)+rnd(HW+.7,HW+2.9),y,{deco:1})}
-  for(let y=-30;y<L+60;y+=5){add(tt(),C(y)-rnd(HW+3.4,HW+27),y,{deco:1});add(tt(),C(y)+rnd(HW+3.4,HW+27),y,{deco:1})}
-  for(let y=48;y<L-25;y+=3){if(Math.random()<.17*td)add(tt(),C(y)+rnd(-W1,W1),y);if(Math.random()<.06*rd)add('rock',C(y)+rnd(-W1,W1),y)}
-  O=O.filter(o=>!(/tree|monster|rock|mogul/.test(o.t)&&!o.deco&&clr.some(c=>o.y>c[0]&&o.y<c[1]&&o.x>c[2]&&o.x<c[3])));
-  O.sort((a,b)=>a.y-b.y);
+  O=[];FL=[];TB=new Map();PL=null;const P=curP();if(!P){L=1;return}
+  const xs=[],ys=[],ss=[];let s=0;const p=P.pts;
+  for(let i=1;i<p.length;i++){const ax=p[i-1][0],ay=p[i-1][1],bx=p[i][0],by=p[i][1],l=Math.hypot(bx-ax,by-ay);for(let u=0;u<l;u+=4){xs.push(ax+(bx-ax)*u/l);ys.push(ay+(by-ay)*u/l);ss.push(s+u)}s+=l}
+  xs.push(p[p.length-1][0]);ys.push(p[p.length-1][1]);ss.push(s);
+  const n=xs.length,dx=new Float32Array(n),dy=new Float32Array(n);
+  for(let i=0;i<n;i++){const a=Math.max(0,i-3),b=Math.min(n-1,i+3),vx=xs[b]-xs[a],vy=ys[b]-ys[a],l=Math.hypot(vx,vy)||1;dx[i]=vx/l;dy[i]=vy/l}
+  PL={x:Float32Array.from(xs),y:Float32Array.from(ys),s:Float32Array.from(ss),dx,dy,n};L=s;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,xs[i]);x1=Math.max(x1,xs[i]);y0=Math.min(y0,ys[i]);y1=Math.max(y1,ys[i])}
+  const M=650;REG={x0:Math.max(-4100,x0-M),x1:Math.min(4100,x1+M),y0:Math.max(-4100,y0-M),y1:Math.min(4100,y1+M)};
+  const cs=8,w=Math.ceil((REG.x1-REG.x0)/cs),h=Math.ceil((REG.y1-REG.y0)/cs);NB={x0:REG.x0,y0:REG.y0,cs,w,h,m:new Uint8Array(w*h)};
+  const stamp=(pts,rad)=>{for(let i=1;i<pts.length;i++){const ax=pts[i-1][0],ay=pts[i-1][1],bx=pts[i][0],by=pts[i][1],l=Math.hypot(bx-ax,by-ay);for(let u=0;u<=l;u+=4){const cx=ax+(bx-ax)*u/l,cy=ay+(by-ay)*u/l,R0=Math.ceil(rad/cs);const ci=Math.floor((cx-NB.x0)/cs),cj=Math.floor((cy-NB.y0)/cs);
+    for(let j=cj-R0;j<=cj+R0;j++)for(let i2=ci-R0;i2<=ci+R0;i2++)if(i2>=0&&j>=0&&i2<w&&j<h&&Math.hypot((i2+.5)*cs+NB.x0-cx,(j+.5)*cs+NB.y0-cy)<rad)NB.m[j*w+i2]=1}}};
+  for(const q of RD.pistes)stamp(q.pts,q.id===P.id?17:14);
+  const onP=(x,y)=>{const i=Math.floor((x-NB.x0)/cs),j=Math.floor((y-NB.y0)/cs);return i>=0&&j>=0&&i<w&&j<h&&NB.m[j*w+i]};
+  const inR=(x,y)=>x>REG.x0&&x<REG.x1&&y>REG.y0&&y<REG.y1;
+  for(let si=40;si<L-30;si+=45){const k=Math.min(n-1,Math.round(si/4)),off=rnd(-7,7);FL.push({t:'flake',x:PL.x[k]-PL.dy[k]*off,y:PL.y[k]+PL.dx[k]*off,s:si,done:false})}
+  const r=R[S.r],tl=RLL[S.r][2];
+  const addT=(x,y)=>{if(!inR(x,y)||onP(x,y))return;const hh=hraw(x,y);const g=Math.hypot(hraw(x+3,y)-hraw(x-3,y),hraw(x,y+3)-hraw(x,y-3))/6;if(g>.9)return;
+    const k=nearK(x,y),dd=Math.hypot(x-PL.x[k],y-PL.y[k]),near=dd<70;
+    let t=null;if(hh<tl-Math.random()*150)t=r.sp==='monster'&&hh>1300&&Math.random()<.7?'monster':'tree';else if(Math.random()<.12)t='rock';if(!t)return;
+    const o={t,x,y,done:false,deco:!near,cheap:dd>110};O.push(o);if(near){const key=Math.floor(x/20)+','+Math.floor(y/20);if(!TB.has(key))TB.set(key,[]);TB.get(key).push(o)}};
+  for(let i=0;i<2600;i++){const k=Math.floor(Math.random()*n),sd=Math.random()<.5?-1:1,off=sd*(18+Math.pow(Math.random(),1.6)*380);addT(PL.x[k]-PL.dy[k]*off,PL.y[k]+PL.dx[k]*off)}
+  for(let i=0;i<1500;i++)addT(rnd(REG.x0,REG.x1),rnd(REG.y0,REG.y1));
   if(typeof buildWorld==='function')buildWorld();
 }
-
+function nearK(x,y,k0){let b=0,bd=1e18,a=0,e=PL.n;if(k0!==undefined){a=Math.max(0,k0-60);e=Math.min(PL.n,k0+60)}for(let i=a;i<e;i+=(k0===undefined?3:1)){const d=(PL.x[i]-x)**2+(PL.y[i]-y)**2;if(d<bd){bd=d;b=i}}return b}
+const cxz=()=>0;let HW=14;
+const SLP=()=>{const P=curP();return P?P.drop/P.len:.2};
 /* ---------- state & input ---------- */
 const G={st:'menu',x:0,y:0,a:0,v:0,air:0,stun:0,t:0,cd:0,cdn:0,sc:0,cr:0,sv:0,gh:0,gt:0,jp:0,fl:0,combo:0,tr:[]};
 const keys={l:0,r:0,u:0,dn:0},ptr=new Map();
@@ -227,22 +291,28 @@ let tt;function toast(t,c){const el=$('toast');el.textContent=t;el.style.backgro
 /* ---------- overlays ---------- */
 const ov=$('ov');
 const padList=()=>PADS.filter(p=>S.pad[p.k]).map(p=>p.n).join('、')||'沒有穿戴護具';
-const dTag=()=>`<span class="dot" style="background:${DF[S.d].c}"></span>${DF[S.d].n}`;
+const dTag=()=>{const P=curP();return P?`<span class="dot" style="background:${DIFC[P.diff]}"></span>${DIFN[P.diff]}`:''};
 function menu(kind){
   ov.hidden=false;$('pause').hidden=true;const r=R[S.r],b=best(S.r,S.d);let h='';
-  if(kind==='start')h=`<p class="k">${r.p}・${dTag()}・${S.g==='board'?'單板 '+(S.st==='goofy'?'Goofy':'Regular'):'雙板'}</p><h2>${r.n}</h2><p class="k">路線：${RT().name}（${RT().n}）</p><p>${r.d}</p><p class="k">護具：${padList()}</p>${b?`<p class="k">最佳紀錄：${b.t.toFixed(1)} 秒・${b.s} 分</p>`:''}<p class="k">${S.ctl==='tilt'?'傾斜手機轉彎・手指上推加速、下拉剎車':S.ctl==='swipe'?'手指上推加速、下拉剎車、左右滑轉彎・輕點畫面跳躍':'按住畫面左右兩側或方向鍵轉彎'}</p><button class="big" data-act="go">開始滑行</button>`;
+  if(kind==='start'){const P=typeof curP==='function'?curP():null;h=LOADING?`<p class="k">${r.p}</p><h2>${r.n}</h2><p>正在下載真實地形和雪道資料…</p>`:LERR?`<h2>${r.n}</h2><p>${LERR}</p><button class="big" data-act="retry">重試</button>`:!P?`<h2>${r.n}</h2><p>請在下方選一條雪道。</p>`:
+    `<p class="k">${r.p}・<span class="dot" style="background:${DIFC[P.diff]}"></span>${DIFN[P.diff]}・${S.g==='board'?'單板 '+(S.st==='goofy'?'Goofy':'Regular'):'雙板'}</p><h2>${r.n}</h2><p class="k">${P.name.replace(/[<>&]/g,'')}・長 ${(P.len/1000).toFixed(1)} km・落差 ${Math.round(P.drop)} m</p>${(()=>{const m=medals();return `<p class="k">獎牌目標：${m.map((v,i)=>`<span style="color:${MC[i]}">●</span> ${MN[i]} ${fmt(v)}`).join('　')}</p>`})()}${b?`<p class="k">最佳紀錄：${fmt(b.t)}・${b.s} 分</p>`:''}<p class="k">${S.ctl==='tilt'?'傾斜手機轉彎・手指上推加速、下拉剎車':S.ctl==='swipe'?'手指上推加速、下拉剎車、左右滑轉彎・輕點畫面跳躍':'按住畫面左右兩側或方向鍵轉彎'}</p><button class="big" data-act="go">開始滑行</button>`}
   if(kind==='pause')h=`<h2>暫停中</h2><p>${r.n}・已滑 ${Math.round(G.y)} / ${L} 公尺</p><button class="big" data-act="resume">繼續滑</button><button class="ghost" data-act="quit">回到選單</button>`;
-  if(kind==='end'){const nb=!b||G.t<b.t;h=`<p class="k">${r.n}・${dTag()}</p><h2>抵達終點！</h2>${nb?'<p class="k" style="color:var(--red)">新的最快紀錄</p>':''}<div class="stats"><div><b>${G.t.toFixed(1)}</b><small>秒</small></div><div><b>${G.sc}</b><small>分數</small></div><div><b>${G.cr}</b><small>摔倒次數</small></div><div><b>${G.gh}/${G.gt}</b><small>旗門</small></div><div><b>${G.jp}</b><small>完美落地</small></div><div><b>${G.sv}</b><small>護具保護</small></div></div><p>${G.sv?`護具幫你擋下了 ${G.sv} 次重摔。`:G.cr?'下次試試多戴一點護具，倒地時間會短很多。':'一次都沒摔，漂亮！'}</p><button class="big" data-act="go">再滑一次</button><button class="ghost" data-act="quit">換雪場或裝備</button>`}
+  if(kind==='end'){const nb=!b||G.t<b.t;h=`<p class="k">${r.n}・${dTag()}</p><h2>抵達終點！</h2>${(()=>{const k=medalOf(G.t);return k<0?'<p class="k">這次沒拿到獎牌，再快一點！</p>':`<p style="font-size:20px;font-weight:900;margin:2px 0"><span style="color:${MC[k]}">●</span> ${MN[k]}牌</p>`})()}${nb?'<p class="k" style="color:var(--red)">新的最快紀錄</p>':''}<div class="stats"><div><b>${G.t.toFixed(1)}</b><small>秒</small></div><div><b>${G.sc}</b><small>分數</small></div><div><b>${G.cr}</b><small>摔倒次數</small></div><div><b>${G.fl}</b><small>雪花</small></div><div><b>${G.jp}</b><small>完美落地</small></div><div><b>${G.sv}</b><small>護具保護</small></div></div><p>${G.sv?`護具幫你擋下了 ${G.sv} 次重摔。`:G.cr?'下次試試多戴一點護具，倒地時間會短很多。':'一次都沒摔，漂亮！'}</p><button class="big" data-act="go">再滑一次</button><button class="ghost" data-act="quit">換雪場或裝備</button>`}
   ov.innerHTML=`<div class="panel">${h}</div>`;ov.classList.toggle('show',kind==='start');
 }
 ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
-  if(k==='go'){if(S.ctl==='tilt')enableTilt();start()}if(k==='resume'){G.st='play';ov.hidden=true;$('pause').hidden=false}
+  if(k==='retry'){loadResort(S.r);return}if(k==='go'){if(S.ctl==='tilt')enableTilt();start()}if(k==='resume'){G.st='play';ov.hidden=true;$('pause').hidden=false}
   if(k==='quit'){G.st='menu';reset();$('opts').classList.remove('locked');menu('start');$('opts').scrollIntoView({behavior:'smooth'})}});
 $('pause').onclick=pause;
 function pause(){G.st='pause';menu('pause')}
-function reset(){Object.assign(G,{x:0,y:0,a:0,v:0,air:0,stun:0,t:0,cd:0,cdn:0,sc:0,cr:0,sv:0,gh:0,gt:O.filter(o=>o.t==='gate').length,jp:0,fl:0,combo:0,tr:[]});hud()}
-function start(){gen();reset();G.st='play';G.cd=3;ov.hidden=true;$('pause').hidden=false;$('opts').classList.add('locked');stg.scrollIntoView({behavior:'smooth',block:'center'})}
-function hud(){$('hT').textContent=G.t.toFixed(1)+' 秒';$('hV').textContent=Math.round(G.v*3.6)+' km/h';$('hS').textContent=G.sc+' 分';$('hP').style.height=Math.min(100,G.y/L*100)+'%'}
+function reset(){if(typeof PL!=='undefined'&&PL){for(const o of O)o.done=false;for(const o of FL)o.done=false}Object.assign(G,{k:0,s:0,off:false,x:PL?PL.x[0]:0,y:PL?PL.y[0]:0,a:PL?pdir(0):0,v:0,air:0,stun:0,t:0,cd:0,cdn:0,sc:0,cr:0,sv:0,gh:0,gt:O.filter(o=>o.t==='gate').length,jp:0,fl:0,combo:0,tr:[]});hud()}
+function start(){if(!PL)return;reset();camA=G.a;G.st='play';G.cd=3;ov.hidden=true;$('pause').hidden=false;$('opts').classList.add('locked');stg.scrollIntoView({behavior:'smooth',block:'center'})}
+function medals(){if(!PL)return[1,2,3];const r=R[S.r],vb=Math.min(30,Math.sqrt(Math.max(1,(9.8*SLP()*(1-r.slow)+2.7)/(.0054*.55))));return[L/(vb*.72),L/(vb*.6),L/(vb*.5)].map(v=>Math.round(v*10)/10)}
+const MN=['金','銀','銅'],MC=['#e8b923','#b8c2cc','#c98a4b'];
+const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+function medalOf(t){const m=medals();for(let i=0;i<3;i++)if(t<=m[i])return i;return -1}
+function hud(){const m=medals();let k=m.findIndex(v=>G.t<=v);$('hM').textContent=k<0?'沒有獎牌了，繼續加油':`${MN[k]}牌 ${fmt(m[k])}`;{const P=curP();$('hN').textContent=`◆ ${R[S.r].n}・${P?P.name:''}`}
+  $('hR').textContent=`剩 ${Math.max(0,Math.round(L-(G.s||0)))} m・海拔 ${Math.round(hgt(G.x,G.y))} m`;$('hT').textContent=fmt(G.t);$('hV').textContent=Math.round(G.v*3.6);$('hS').textContent=G.sc;$('hP').style.width=Math.min(100,(G.s||0)/L*100)+'%'}
 
 /* ---------- physics ---------- */
 function crash(type,o){
@@ -252,37 +322,32 @@ function crash(type,o){
   G.stun=st;G.v*=.15;if(o){const dx=G.x-o.x||.1;G.x+=Math.sign(dx)*1.3}
 }
 function land(){
-  const ol=G.ollie;G.ollie=false;if(ol){if(Math.abs(G.a)>.8){if(S.pad.knee){G.v*=.8;G.sv++;toast('落地有點歪，護膝幫你穩住','#1f5a46')}else crash('land')}return}
-  if(Math.abs(G.a)>.42){if(S.pad.knee){G.v*=.7;G.sv++;toast('落地有點歪，護膝幫你穩住','#1f5a46')}else crash('land')}
+  const ol=G.ollie,ra=Math.abs(angd(G.a,pdir(G.k)));G.ollie=false;if(ol){if(ra>.8){if(S.pad.knee){G.v*=.8;G.sv++;toast('落地有點歪，護膝幫你穩住','#1f5a46')}else crash('land')}return}
+  if(ra>.42){if(S.pad.knee){G.v*=.7;G.sv++;toast('落地有點歪，護膝幫你穩住','#1f5a46')}else crash('land')}
   else{G.jp++;G.sc+=150;toast('完美落地 +150','#2b6fdb')}
 }
 function step(dt){
-  const dir=inp();
-  if(G.cd>0){G.cd-=dt;const n=Math.ceil(G.cd);if(n!==G.cdn){G.cdn=n;toast(n>0?String(n):"出發！","#1f5a46")}if(G.cd<=0)G.v=5;return}
-  G.t+=dt;if(G.jr){G.jr=false;if(G.air<=0&&G.stun<=0){G.air=G.airT=.55+Math.min(.2,G.v*.01);G.ollie=true}}const D=DF[S.d],r=R[S.r];
-  if(G.stun>0){G.stun-=dt;G.v=Math.max(0,G.v-15*dt);G.a*=.9}
+  const dir=inp();if(!PL)return;
+  if(G.cd>0){G.cd-=dt;const n=Math.ceil(G.cd);if(n!==G.cdn){G.cdn=n;toast(n>0?String(n):"出發！","#1f5a46")}if(G.cd<=0)G.v=4;return}
+  G.t+=dt;if(G.jr){G.jr=false;if(G.air<=0&&G.stun<=0){G.air=G.airT=.55+Math.min(.2,G.v*.01);G.ollie=true}}const r=R[S.r],pd=pdir(G.k);
+  if(G.stun>0){G.stun-=dt;G.v=Math.max(0,G.v-15*dt)}
   else{
-    const ds=dragSteer();if(ds!==null)G.a+=(ds*1.25-G.a)*Math.min(1,3.5*dt);else{G.a+=dir*2.5*dt;if(!dir)G.a-=G.a*.7*dt}G.a=Math.max(-1.45,Math.min(1.45,G.a));
+    const ds=dragSteer(),k0=G.k||0,slat=(G.x-PL.x[k0])*(-PL.dy[k0])+(G.y-PL.y[k0])*PL.dx[k0],ctr=Math.max(-.5,Math.min(.5,slat*.03));if(ds!==null)G.a+=angd(pd+ctr*.5+ds*1.3,G.a)*Math.min(1,3.5*dt);else{G.a+=dir*2.4*dt;if(!dir)G.a+=angd(pd+ctr,G.a)*Math.min(1,1.6*dt)}
     if(G.air>0){G.air-=dt;if(G.air<=0)land()}
-    else{const th=thr();G.th=th;if(th<0&&S.g==='board'){if(!brkEdge){const face=S.st==='goofy'?-1:1,v=G.a+inp()*.3;brkEdge=Math.abs(v)<.08?'heel':(Math.sign(v)===face?'toe':'heel');if(S.brk==='auto')toast(brkEdge==='toe'?'前刃剎車':'後刃剎車','#2b6fdb')}}else brkEdge=null;const acc=9.8*SLP()*Math.cos(G.a)*(1-r.slow)-.0054*G.v*G.v*(th>0?.55:1)-(Math.abs(G.a)>1.15?6:0)-.3+(th>0?th*3:th*(S.g==='board'&&edgeNow()==='toe'?7.5:6));G.v=Math.max(0,Math.min(30,G.v+acc*dt))}
+    else{const th=thr();G.th=th;if(th<0&&S.g==='board'){if(!brkEdge){const face=S.st==='goofy'?-1:1,v=angd(G.a,pd)+inp()*.3;brkEdge=Math.abs(v)<.08?'heel':(Math.sign(v)===face?'toe':'heel');if(S.brk==='auto')toast(brkEdge==='toe'?'前刃剎車':'後刃剎車','#2b6fdb')}}else brkEdge=null;
+      const hx=(hgt(G.x+1.5,G.y)-hgt(G.x-1.5,G.y))/3,hy=(hgt(G.x,G.y+1.5)-hgt(G.x,G.y-1.5))/3,sd=hx*Math.sin(G.a)+hy*Math.cos(G.a);
+      const acc=-9.8*sd/Math.sqrt(1+sd*sd)*(1-r.slow)-.0054*G.v*G.v*(th>0?.55:1)-(G.off?1.3:.3)+(th>0?th*3:th*(S.g==='board'&&edgeNow()==='toe'?7.5:6));G.v=Math.max(0,Math.min(32,G.v+acc*dt));
+      if(G.v<1.5&&!dir&&dragSteer()===null)G.a+=angd(Math.atan2(-hx,-hy),G.a)*Math.min(1,dt*1.2)}
   }
   G.x+=G.v*Math.sin(G.a)*dt;G.y+=G.v*Math.cos(G.a)*dt;
-  {const c0=cxz(G.y),rx=G.x-c0;if(Math.abs(rx)>HW-.4){G.x=c0+Math.sign(rx)*(HW-.4);G.v*=.96;if(Math.sign(G.a)===Math.sign(rx))G.a*=.5}}
-  if(G.air<=0&&G.v>.5)G.tr.push([G.x,G.y]);if(G.tr.length>260)G.tr.shift();
-  for(const o of O){
-    if(o.y<G.y-3)continue;if(o.y>G.y+3)break;if(o.done||o.deco)continue;
-    const d=Math.hypot(o.x-G.x,o.y-G.y),hit=d<RAD[o.t]+.45;
-    if(o.t==='gate'){if(G.y>=o.y){o.done=true;if(Math.abs(G.x-o.x)<2.6){G.gh++;const p=Math.round(100*(1+G.combo*.2));G.combo++;G.sc+=p;toast(`通過旗門 +${p}`,o.c)}else{G.combo=0;toast('漏掉旗門','#5b6b7a')}}continue}
-    if(o.t==='flake'){if(d<1){o.done=true;G.fl++;G.sc+=20}continue}
-    if(o.t==='bun'){if(d<1){o.done=true;G.sc+=50;toast('溫泉饅頭 +50','#b0703a')}continue}
-    if(hit&&G.air>0&&G.ollie&&G.stun<=0){if(o.t==='rock'||o.t==='mogul'){o.done=true;G.sc+=50;toast(`跳過${o.t==='rock'?'岩石':'雪包'} +50`,'#2b6fdb');continue}if(o.t==='tree'||o.t==='monster'){G.air=0;G.ollie=false;o.done=true;crash(o.t,o);continue}}
-    if(G.air>0||G.stun>0||!hit)continue;
-    o.done=true;
-    if(o.t==='jump'){G.air=G.airT=Math.min(1.3,.35+G.v*.045);toast('起跳！','#2b6fdb')}
-    else if(o.t==='mogul'){if(G.v>14)crash('mogul',o);else G.v*=.82}
-    else crash(o.t,o);
-  }
-  if(G.y>=L){G.st='end';$('opts').classList.remove('locked');const b=best(S.r,S.d);if(!b||G.t<b.t)best(S.r,S.d,{t:G.t,s:G.sc});menu('end')}
+  G.k=nearK(G.x,G.y,G.k);G.s=PL.s[G.k];const lat=Math.hypot(G.x-PL.x[G.k],G.y-PL.y[G.k]);
+  const off=lat>22;if(off&&!G.off)toast('離開雪道了，深雪會變慢','#5b6b7a');G.off=off;
+  if(lat>95){const k=G.k;G.x=PL.x[k];G.y=PL.y[k];G.a=pdir(k);G.v*=.3;G.off=false;toast('回到雪道上','#2b6fdb')}
+  {const ix=Math.floor(G.x/20),iy=Math.floor(G.y/20);for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){const arr=TB.get(i+','+j);if(!arr)continue;for(const o of arr){if(o.done)continue;const d=Math.hypot(o.x-G.x,o.y-G.y);if(d>=RAD[o.t]+.45)continue;
+    if(G.air>0&&G.ollie&&G.stun<=0){if(o.t==='rock'){o.done=true;G.sc+=50;toast('跳過岩石 +50','#2b6fdb');continue}G.air=0;G.ollie=false}
+    if(G.stun>0||G.air>0)continue;o.done=true;crash(o.t,o)}}}
+  for(const o of FL){if(!o.done&&Math.abs(o.s-G.s)<10&&Math.hypot(o.x-G.x,o.y-G.y)<RAD.flake){o.done=true;G.fl++;G.sc+=20}}
+  if(G.s>=L-12){G.st='end';$('opts').classList.remove('locked');const b=best(S.r,S.d);if(!b||G.t<b.t)best(S.r,S.d,{t:G.t,s:G.sc});menu('end')}
   hud();
 }
 
@@ -291,12 +356,26 @@ const glc=$('gl'),fx=$('fx'),c2=fx.getContext('2d'),gl=glc.getContext('webgl',{a
 let W=0,H=0,dpr=1;
 const ro=new ResizeObserver(()=>{const b=stg.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;for(const c of[glc,fx]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}});ro.observe(stg);
 if(!gl)stg.insertAdjacentHTML('afterbegin','<div class="nogl">這個瀏覽器不支援 3D（WebGL），請換用其他瀏覽器。</div>');
+const TH=[
+{sky:['#7f9fc4','#b9cbe0','#e4ebf2'],lc:[1,1,1.03],tree:'snowpine',mix:['birch',.3],deco:['lift']},
+{sky:['#9fb3c9','#cfd9e4','#eef2f6'],lc:[1,1,1.04],tree:'snowpine',deco:['lift']},
+{sky:['#5b86c9','#e9c7a5','#f6dcc4'],lc:[1.08,1,.9],tree:'birch',mix:['pine',.45],deco:['village']},
+{sky:['#4f8fdc','#9cc4ec','#dfeaf4'],lc:[1,1,1],tree:'pine',deco:['lift','towers']},
+{sky:['#2f6fc0','#86b5e3','#d6e6f4'],lc:[.97,1,1.05],tree:'pine',big:1.35,deco:['lift']},
+{sky:['#2f80e6','#8fc3f2','#e2f0fb'],lc:[1.04,1.02,.98],tree:'birch',mix:['pine',.5],deco:['chalet','lift']},
+{sky:['#3a78d4','#9cc0e8','#e0eaf5'],lc:[1,1,1],tree:'pine',deco:['cliffs']},
+{sky:['#1f5fc8','#7fb0ea','#d9e8f7'],lc:[1,1,1.02],tree:'alpine',deco:['chalet','cliffs']},
+{sky:['#2a66c4','#8bb6e6','#dde9f6'],lc:[1,1,1.02],tree:'alpine',deco:['chalet','cliffs']},
+{sky:['#3b74c9','#a2c2e6','#e3ecf6'],lc:[1.02,1,.98],tree:'alpine',deco:['chalet','lift']},
+{sky:['#2d7fd6','#9ccbf0','#e6f1f8'],lc:[1.03,1.01,.97],tree:'none',deco:['lake','cliffs'],out:[.74,.71,.68],mtn:[.36,.34,.34],hill:[.55,.5,.44]},
+{sky:['#2b6fd0','#93c0ee','#e8eef4'],lc:[1.05,1,.95],tree:'none',deco:['lake','hotel','cliffs'],out:[.8,.74,.68],mtn:[.56,.42,.36],hill:[.62,.5,.42]}];
 const MT=[[[-180,430,330],[260,170,210]],[[-300,200,260],[0,240,300],[320,190,260]],[[-250,220,220],[150,260,260],[420,180,200]],[[-260,170,260],[120,190,280],[400,150,240]],
 [[-380,300,120],[-200,370,140],[-40,320,110],[150,390,150],[330,300,120]],[[-300,220,380],[150,250,420]],[[-260,300,140],[-90,480,130,20],[40,420,110],[190,330,150]],
 [[-350,280,250],[60,580,150,45],[380,300,250]],[[-120,480,380],[200,380,60],[290,430,55],[360,360,60]],[[-340,300,150],[-140,350,170],[80,320,140],[300,360,170]],
 [[-300,280,90],[-180,330,90],[-60,300,80],[60,340,90],[180,310,85],[300,280,90]],[[-200,520,260],[220,480,240]]];
 const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
-function hgt(x,z){const sl=SLP(),xr=x-cxz(z),ax=Math.abs(xr),e=HW+.2;return -z*sl+2.2*Math.sin(z*.019)+1.1*Math.sin(z*.051+1.3)+xr*xr*.003+(ax>e?Math.pow(ax-e,1.4)*.55:0)+.25*Math.sin(x*.6+z*.27)*Math.sin(z*.09)}
+function hgt(x,z){return hraw(x,z)}
+function hgt_old(x,z){const sl=SLP(),xr=x-cxz(z),ax=Math.abs(xr),e=HW+.2;return -z*sl+2.2*Math.sin(z*.019)+1.1*Math.sin(z*.051+1.3)+xr*xr*.002+(ax>e?Math.pow(ax-e,1.25)*.3+Math.min(1,(ax-e)/25)*(6*Math.sin(x*.035+z*.012)+4*Math.sin(z*.021-x*.05)):0)+.25*Math.sin(x*.6+z*.27)*Math.sin(z*.09)}
 /* geometry builder: world X=x, Y=up, Z=-z */
 function Bld(){return{a:[],tri(p,q,r,c,c2,c3){const u=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],v=[r[0]-p[0],r[1]-p[1],r[2]-p[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;n=n.map(e=>e/l);this.a.push(...p,...n,...c,...q,...n,...(c2||c),...r,...n,...(c3||c))}}}
 function box(B,x,y,z,sx,sy,sz,c,rot){const h=[sx/2,sy/2,sz/2],P=[];for(let i=0;i<8;i++){let p=[(i&1?1:-1)*h[0],(i&2?1:-1)*h[1],(i&4?1:-1)*h[2]];if(rot)p=rot(p);P.push([p[0]+x,p[1]+y,p[2]+z])}
@@ -310,35 +389,67 @@ if(gl){
   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
   prog=gl.createProgram();
   gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p,n,c;uniform mat4 P,V,M;uniform float OW;varying vec3 vc,vn;varying float vd;void main(){vec4 w=M*vec4(p+n*OW,1.);vec4 e=V*w;gl_Position=P*e;vn=(M*vec4(n,0.)).xyz;vc=c;vd=-e.z;}'));
-  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vc,vn;varying float vd;uniform vec3 L,FC;uniform float FN,FF,TO,OL;void main(){float d=max(dot(normalize(vn),L),0.);if(TO>.5)d=d>.42?1.:(d>.08?.62:.36);vec3 col=OL>.5?vec3(.07,.08,.11):vc*(.55+.5*d);float f=clamp((vd-FN)/(FF-FN),0.,1.);gl_FragColor=vec4(mix(col,FC,f),1.);}'));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vc,vn;varying float vd;uniform vec3 L,FC,LC;uniform float FN,FF,TO,OL;void main(){float d=max(dot(normalize(vn),L),0.);if(TO>.5)d=d>.42?1.:(d>.08?.62:.36);vec3 col=OL>.5?vec3(.07,.08,.11):vc*(.55+.5*d)*LC;float f=clamp((vd-FN)/(FF-FN),0.,1.);gl_FragColor=vec4(mix(col,FC,f),1.);}'));
   gl.linkProgram(prog);gl.useProgram(prog);
-  for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(prog,k);for(const k of['P','V','M','L','FC','FN','FF','OW','TO','OL'])loc[k]=gl.getUniformLocation(prog,k);
+  for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(prog,k);for(const k of['P','V','M','L','FC','LC','FN','FF','OW','TO','OL'])loc[k]=gl.getUniformLocation(prog,k);
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.disable(gl.CULL_FACE);
 }
 const SNOW=[.96,.975,.99],DEEP=[.84,.89,.95],PINE=[.11,.33,.25],PINE2=[.16,.45,.33],WHT=[1,1,1];
+let MP=null;
 function buildWorld(){
-  if(!gl)return;free(MW);free(MM);const B=Bld(),r=R[S.r],z0=-60,z1=L+140,st=2.5;
-  const XR=Math.ceil((HW+29)/st)*st;for(let z=z0;z<z1;z+=st)for(let x=-XR;x<XR;x+=st){
-    const P=(x,z)=>{const X=x+cxz(z);return[X,hgt(X,z),-z]},inC=Math.abs(x+st/2)<HW,c=inC?(Math.floor(z/st)%2?SNOW:[.94,.96,.985]):DEEP;
-    B.tri(P(x,z),P(x+st,z),P(x+st,z+st),c);B.tri(P(x,z),P(x+st,z+st),P(x,z+st),c)}
-  const tree=(x,z,big,cheap)=>{const y=hgt(x,z),s=big?1.25:1;if(r.sp==='monster'&&Math.random()<.6){gem(B,x,y+1.2*s,-z,1.2*s,2.6*s,1.2*s,[.85,.91,.97],WHT);gem(B,x+.3,y+2.6*s,-z,.8*s,1.8*s,.8*s,[.9,.94,.98],WHT);return}
-    if(!cheap)box(B,x,y+.5,-z,.35,1,.35,[.35,.24,.16]);cone(B,x,y+.8*s,-z,1.5*s,2.6*s,cheap?5:7,PINE,PINE2);cone(B,x,y+2.2*s,-z,1.1*s,2.2*s,cheap?5:7,PINE2,WHT);if(!cheap)cone(B,x,y+3.6*s,-z,.7*s,1.6*s,6,PINE2,WHT)};
-  for(const o of O){const y=hgt(o.x,o.y),Z=-o.y;
-    if(o.t==='tree'||o.t==='monster')tree(o.x,o.y,o.t==='monster',!!o.deco);
-    else if(o.t==='rock'){gem(B,o.x,y,Z,.9,.9,.75,[.42,.46,.5],[.65,.68,.72]);gem(B,o.x,y+.75,Z,.55,.2,.45,WHT)}
-    else if(o.t==='mogul')gem(B,o.x,y-.1,Z,1.1,.55,1.1,[.93,.95,.98],WHT);
-    else if(o.t==='jump'){const a=[o.x-1.6,y,Z+1.4],b=[o.x+1.6,y,Z+1.4],c=[o.x+1.6,y+1.1,Z-1.4],d=[o.x-1.6,y+1.1,Z-1.4],e=[o.x+1.6,y,Z-1.4],f=[o.x-1.6,y,Z-1.4],J=[.8,.88,.97];
-      B.tri(a,b,c,J);B.tri(a,c,d,J);B.tri(b,e,c,[.6,.72,.88]);B.tri(a,d,f,[.6,.72,.88]);box(B,o.x,y+1.12,Z-1.4,3.2,.08,.15,hex('#2b6fdb'));for(const s of[-1,1])box(B,o.x+s*2,y+.4,Z-1.4,.12,.8,.12,hex('#ff7a1a'))}
-    else if(o.t==='gate'){const c=hex(o.c);for(const s of[-1,1]){box(B,o.x+s*2.6,y+.9,Z,.06,1.8,.06,[.2,.2,.22]);box(B,o.x+s*2.6-s*.35,y+1.3,Z,.7,.75,.03,c)}}}
-  for(let z=-10;z<L+40;z+=6)for(const s of[-1,1]){const fx=cxz(z)+s*HW;box(B,fx,hgt(fx,z)+.6,-z,.08,1.2,.08,hex('#ff7a1a'))}
-  for(let z=-10;z<L+40;z+=3)for(const s of[-1,1]){const fx=cxz(z+1.5)+s*HW,y=hgt(fx,z+1.5);box(B,fx,y+1.1,-z-1.5,.04,.08,3,hex('#ff7a1a'))}
-  for(const[z,c] of[[-2,hex('#1f5a46')],[L,hex('#e0262f')]]){const q=cxz(z),y=hgt(q,z),aw=Math.min(8,HW-1);for(const s of[-1,1])box(B,q+s*aw,y+2.2,-z,.35,4.4,.35,c);box(B,q,y+4.6,-z,aw*2+.4,.9,.4,c);if(z>0)for(let i=0;i<Math.floor(aw*2);i++)box(B,q-aw+.5+i,y+4.6,-z+.25,.5,.45,.05,WHT)}
-  MW=mk(B);
-  const M2=Bld();for(const m of MT[S.r]){const[x,h,w,sh]=m,z=0,ax=x+(sh||0),base=[.45,.55,.68],top=WHT;
-    const p1=[x-w,0,z],p2=[x+w,0,z],f=[x+w*.15,0,z+w*.7],ap=[ax,h,z-w*.1],mid=t=>[base[0]+(1-base[0])*t,base[1]+(1-base[1])*t,base[2]+(1-base[2])*t];
-    M2.tri(p1,f,ap,base,base,top);M2.tri(f,p2,ap,base,mid(.1),top)}
-  for(let i=-6;i<=6;i++){const x=i*170,h=90+Math.abs(Math.sin(i*2.3))*90;M2.tri([x-150,0,120],[x+150,0,120],[x+20,h,120],[.38,.5,.42],[.38,.5,.42],[.6,.68,.66])}
-  MM=mk(M2);
+  {const t=TH[S.r];stg.style.background=`linear-gradient(${t.sky[0]},${t.sky[1]} 45%,${t.sky[2]} 62%)`}
+  if(!gl||!RD||!PL)return;free(MW);free(MM);free(MP);MM=null;
+  const B=Bld(),BP=Bld(),r=R[S.r],th=TH[S.r],tl=RLL[S.r][2],G13=RD.g13,G12=RD.g12,m=RD.m13;
+  const SN=[.95,.965,.985],FOR=[.33,.43,.39],RK=[.52,.52,.55];
+  const colAt=(h,sl,seed)=>{let c=SN;if(sl>1.05)c=RK.map((v,i)=>v*.6+SN[i]*.4);else if(h<tl){const f=(seed%1)*.55;c=SN.map((v,i)=>v*(1-f)+FOR[i]*f)}return c};
+  const push=(T,p,n,c)=>T.a.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2]);
+  /* near terrain (z13, one vertex per pixel, same triangulation as hgt) */
+  const W0=G13.W,gg=G13.g;let i0=Math.floor(RD.c13x+REG.x0/m-G13.ox),i1=Math.ceil(RD.c13x+REG.x1/m-G13.ox),j0=Math.floor(RD.c13y-REG.y1/m-G13.oy),j1=Math.ceil(RD.c13y-REG.y0/m-G13.oy);
+  i0=Math.max(1,i0);j0=Math.max(1,j0);i1=Math.min(W0-2,i1);j1=Math.min(W0-2,j1);
+  const VX=(i,j)=>{const h=gg[j*W0+i],x=(i+G13.ox-RD.c13x)*m,y=-(j+G13.oy-RD.c13y)*m,hx=(gg[j*W0+i+1]-gg[j*W0+i-1])/(2*m),hz=(gg[(j+1)*W0+i]-gg[(j-1)*W0+i])/(2*m),l=Math.hypot(hx,1,hz);
+    return[[x,h,-y],[-hx/l,1/l,-hz/l],colAt(h,Math.hypot(hx,hz),Math.sin(i*12.9898+j*78.233)*43758.5453-Math.floor(Math.sin(i*12.9898+j*78.233)*43758.5453))]};
+  const rows=[];for(let j=j0;j<=j1;j++){const row=[];for(let i=i0;i<=i1;i++)row.push(VX(i,j));rows.push(row)}
+  for(let j=0;j<rows.length-1;j++)for(let i=0;i<rows[0].length-1;i++){const a=rows[j][i],b=rows[j][i+1],c=rows[j+1][i],d=rows[j+1][i+1];push(B,...a);push(B,...b);push(B,...d);push(B,...a);push(B,...d);push(B,...c)}
+  /* far terrain (z12, coarse, skips the near area) */
+  {const W2=G12.W,g2=G12.g,m2=m*2,st=3,cx12=RD.c13x/2,cy12=RD.c13y/2;const V2=(i,j)=>{const h=g2[j*W2+i]-2,x=(i+G12.ox-cx12)*m2,y=-(j+G12.oy-cy12)*m2,hx=(g2[j*W2+Math.min(W2-1,i+st)]-g2[j*W2+Math.max(0,i-st)])/(2*st*m2),hz=(g2[Math.min(W2-1,j+st)*W2+i]-g2[Math.max(0,j-st)*W2+i])/(2*st*m2),l=Math.hypot(hx,1,hz);
+      return[[x,h,-y],[-hx/l,1/l,-hz/l],colAt(h+2,Math.hypot(hx,hz),(i*.37+j*.61)%1)]};
+    const nx0=REG.x0+m*2,nx1=REG.x1-m*2,ny0=REG.y0+m*2,ny1=REG.y1-m*2;
+    for(let j=0;j+st<W2;j+=st)for(let i=0;i+st<W2;i+=st){const cx=(i+st/2+G12.ox-cx12)*m2,cy=-(j+st/2+G12.oy-cy12)*m2;if(cx>nx0+st*m2&&cx<nx1-st*m2&&cy>ny0+st*m2&&cy<ny1-st*m2)continue;
+      const a=V2(i,j),b=V2(i+st,j),c=V2(i,j+st),d=V2(i+st,j+st);push(B,...a);push(B,...b);push(B,...d);push(B,...a);push(B,...d);push(B,...c)}}
+  /* pistes: groomed ribbons + coloured edges */
+  const inR=(x,y)=>x>REG.x0&&x<REG.x1&&y>REG.y0&&y<REG.y1;
+  const nrmAt=(x,y)=>{const hx=(hgt(x+2,y)-hgt(x-2,y))/4,hy=(hgt(x,y+2)-hgt(x,y-2))/4,l=Math.hypot(hx,1,hy);return[-hx/l,1/l,hy/l]};
+  for(const q of RD.pistes){const sel=q.id===S.pid,w=sel?14:11,ec=hex(DIFC[q.diff]),p=q.pts;if(!p.some(v=>inR(v[0],v[1])))continue;
+    const sm=[];for(let i=1;i<p.length;i++){const ax=p[i-1][0],ay=p[i-1][1],bx=p[i][0],by=p[i][1],l=Math.hypot(bx-ax,by-ay);for(let u=0;u<l;u+=5)sm.push([ax+(bx-ax)*u/l,ay+(by-ay)*u/l])}sm.push(p[p.length-1]);
+    const LAT=[-1,-.5,0,.5,1],ring=k=>{const a=sm[Math.max(0,k-2)],b=sm[Math.min(sm.length-1,k+2)];let vx=b[0]-a[0],vy=b[1]-a[1];const l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;
+      return LAT.map(f=>{const x=sm[k][0]-vy*w*f,y=sm[k][1]+vx*w*f;return[[x,hgt(x,y)+.28,-y],nrmAt(x,y)]})};
+    let prev=ring(0);for(let k=1;k<sm.length;k++){const cur=ring(k);if(!inR(sm[k][0],sm[k][1])){prev=cur;continue}const cc=k%2?[.985,.99,1]:[.95,.965,.985];
+      for(let f=0;f<LAT.length-1;f++){const a=prev[f],b=prev[f+1],c=cur[f],d=cur[f+1];push(BP,a[0],a[1],cc);push(BP,b[0],b[1],cc);push(BP,d[0],d[1],cc);push(BP,a[0],a[1],cc);push(BP,d[0],d[1],cc);push(BP,c[0],c[1],cc)}
+      for(const f of[0,LAT.length-1]){const o=f?-1:1,a=prev[f],c=cur[f],up=[0,.06,0];const a2=[[a[0][0]+(prev[f+o][0][0]-a[0][0])*.08,a[0][1]+.04,a[0][2]+(prev[f+o][0][2]-a[0][2])*.08],a[1]],c2=[[c[0][0]+(cur[f+o][0][0]-c[0][0])*.08,c[0][1]+.04,c[0][2]+(cur[f+o][0][2]-c[0][2])*.08],c[1]];
+        push(BP,[a[0][0],a[0][1]+.04,a[0][2]],a[1],ec);push(BP,a2[0],a2[1],ec);push(BP,c2[0],c2[1],ec);push(BP,[a[0][0],a[0][1]+.04,a[0][2]],a[1],ec);push(BP,c2[0],c2[1],ec);push(BP,[c[0][0],c[0][1]+.04,c[0][2]],c[1],ec)}
+      prev=cur}}
+  /* trees & rocks */
+  const BS=th.big||1;
+  const tree=(x,z,big,cheap)=>{const y=hgt(x,z),s=(big?1.25:1)*BS*(.85+Math.random()*.3);if(big&&r.sp==='monster'){gem(B,x,y+1.2*s,-z,1.2*s,2.6*s,1.2*s,[.85,.91,.97],WHT);gem(B,x+.3,y+2.6*s,-z,.8*s,1.8*s,.8*s,[.9,.94,.98],WHT);return}
+    let k=th.tree;if(th.mix&&Math.random()<th.mix[1])k=th.mix[0];const n=cheap?5:7;
+    if(k==='none')k='alpine';
+    if(k==='birch'){const h=4.2*s;box(B,x,y+h/2,-z,.22,h,.22,[.93,.92,.88]);gem(B,x,y+h*.82,-z,1*s,1.1*s,1*s,[.62,.52,.44],[.95,.95,.97]);return}
+    if(k==='alpine'){const D=[.07,.24,.19],D2=[.1,.32,.25];for(let i=0;i<(cheap?3:4);i++){const rr=(1.05-i*.22)*s;cone(B,x,y+(.6+i*1.25)*s,-z,rr,1.9*s,n,D,i>1?WHT:D2)}return}
+    const snowy=k==='snowpine',P1=snowy?[.5,.62,.6]:PINE,P2=snowy?[.82,.88,.9]:PINE2;
+    if(!cheap)box(B,x,y+.5,-z,.35,1,.35,[.35,.24,.16]);cone(B,x,y+.8*s,-z,1.5*s,2.6*s,n,P1,snowy?WHT:PINE2);cone(B,x,y+2.2*s,-z,1.1*s,2.2*s,n,P2,WHT);if(!cheap)cone(B,x,y+3.6*s,-z,.7*s,1.6*s,6,P2,WHT)};
+  for(const o of O){if(o.t==='rock'){const y=hgt(o.x,o.y);gem(B,o.x,y,-o.y,1.1,1,.9,[.42,.4,.38],[.62,.6,.57]);gem(B,o.x,y+.8,-o.y,.6,.22,.5,WHT)}else tree(o.x,o.y,o.t==='monster',o.cheap)}
+  /* lifts */
+  for(const lf of RD.lifts){const p=lf.pts;if(!p.some(v=>inR(v[0],v[1])))continue;const drag=/drag|t-bar|j-bar|platter|rope|magic/.test(lf.kind),TH0=drag?5:11,TC=[.45,.48,.52];
+    const sm=[];for(let i=1;i<p.length;i++){const ax=p[i-1][0],ay=p[i-1][1],bx=p[i][0],by=p[i][1],l=Math.hypot(bx-ax,by-ay);for(let u=0;u<l;u+=70)sm.push([ax+(bx-ax)*u/l,ay+(by-ay)*u/l])}sm.push(p[p.length-1]);
+    let pv=null;sm.forEach((c,k)=>{const y=hgt(c[0],c[1]),top=y+TH0;box(B,c[0],y+TH0/2,-c[1],.45,TH0,.45,TC);
+      if(k===0||k===sm.length-1)box(B,c[0],y+2.5,-c[1],6,5,6,[.55,.35,.25]);
+      if(pv){const dx=c[0]-pv[0],dy=c[1]-pv[1],l=Math.hypot(dx,dy)||1,ox=-dy/l*1.5,oy=dx/l*1.5;for(const sg of[-1,1]){const a=[pv[0]+ox*sg,pv[2],-(pv[1]+oy*sg)],b2=[c[0]+ox*sg,top,-(c[1]+oy*sg)];B.tri(a,b2,[b2[0],b2[1]-.08,b2[2]],[.15,.15,.17]);B.tri(a,[b2[0],b2[1]-.08,b2[2]],[a[0],a[1]-.08,a[2]],[.15,.15,.17]);
+        if(!drag){const mx2=(a[0]+b2[0])/2,my2=(a[1]+b2[1])/2-.6,mz2=(a[2]+b2[2])/2;box(B,mx2,my2-1,mz2,.06,1,.06,TC);box(B,mx2,my2-1.7,mz2,1.1,.15,.6,sg<0?[.85,.2,.2]:[.2,.35,.7])}}}
+      pv=[c[0],c[1],top]})}
+  /* start & finish arches */
+  for(const[k,c]of[[0,hex('#1f5a46')],[PL.n-1,hex('#e0262f')]]){const x=PL.x[k],y=PL.y[k],dx=PL.dx[k],dy=PL.dy[k],h=hgt(x,y),an=Math.atan2(dx,dy),cs=Math.cos(an),sn=Math.sin(an),rot=p=>[p[0]*cs+p[2]*sn,p[1],-p[0]*sn+p[2]*cs];
+    for(const sd of[-1,1]){const px=x-dy*sd*9,py=y+dx*sd*9;box(B,px,hgt(px,py)+2.2,-py,.35,4.4,.35,c)}box(B,x,h+4.6,-y,18.4,.9,.4,c,rot)}
+  MW=mk(B);MP=mk(BP);
 }
 function buildRider(){
   if(!gl)return;free(MR);free(MSH);
@@ -427,6 +538,15 @@ const RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,s,0,0,
 const I=T(0,0,0);
 function dm(m,M,fn,ff,o){if(!m)return;o=o||{};gl.uniform1f(loc.OW,o.ow||0);gl.uniform1f(loc.TO,o.to?1:0);gl.uniform1f(loc.OL,o.ol?1:0);gl.uniformMatrix4fv(loc.M,false,M);gl.uniform1f(loc.FN,fn);gl.uniform1f(loc.FF,ff);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);
   for(const[k,o]of[['p',0],['n',12],['c',24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],3,gl.FLOAT,false,36,o)}gl.drawArrays(gl.TRIANGLES,0,m.n)}
+let LIFTS=0;const mc=$('mini'),mx=mc.getContext('2d');
+function drawMini(){const Z=104,d=Math.min(2,devicePixelRatio||1);if(mc.width!==Z*d){mc.width=mc.height=Z*d}mx.setTransform(d,0,0,d,0,0);mx.clearRect(0,0,Z,Z);mx.save();mx.beginPath();mx.arc(Z/2,Z/2,Z/2,0,7);mx.clip();mx.fillStyle='rgba(240,245,250,.9)';mx.fillRect(0,0,Z,Z);
+  if(RD&&PL){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<PL.n;i+=4){x0=Math.min(x0,PL.x[i]);x1=Math.max(x1,PL.x[i]);y0=Math.min(y0,PL.y[i]);y1=Math.max(y1,PL.y[i])}
+    const cx=(x0+x1)/2,cy=(y0+y1)/2,sc=70/Math.max(150,x1-x0+120,y1-y0+120),X=x=>Z/2+(x-cx)*sc,Y=y=>Z/2-(y-cy)*sc;
+    const pl=(p,w,c,dash)=>{mx.beginPath();p.forEach((v,i)=>i?mx.lineTo(X(v[0]),Y(v[1])):mx.moveTo(X(v[0]),Y(v[1])));mx.lineWidth=w;mx.strokeStyle=c;mx.setLineDash(dash||[]);mx.lineCap='round';mx.lineJoin='round';mx.stroke();mx.setLineDash([])};
+    for(const l of RD.lifts)pl(l.pts,1,'#5b6b7a',[3,2]);for(const q of RD.pistes)if(q.id!==S.pid)pl(q.pts,1.4,DIFC[q.diff]);
+    const P=curP();pl(P.pts,4.5,'#fff');pl(P.pts,2.4,'#f2b705');
+    mx.save();mx.translate(X(G.x),Y(G.y));mx.rotate(G.a);mx.fillStyle='#ff7a1a';mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.beginPath();mx.moveTo(0,-7);mx.lineTo(-5,5);mx.lineTo(5,5);mx.closePath();mx.fill();mx.stroke();mx.restore()}
+  mx.restore();mx.fillStyle='#10202c';mx.font='700 9px system-ui,sans-serif';mx.textAlign='center';mx.fillText('N',Z/2,10)}
 let camA=0,lean=0,skid=0,crouch=0,etilt=0,feet=null;const spray=[];const flakes=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),s:Math.random()*2+1,w:Math.random()*6}));
 function draw(dt){
   const r=R[S.r],gog=S.pad.goggles;
@@ -434,24 +554,26 @@ function draw(dt){
     gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     camA+=(G.a-camA)*Math.min(1,dt*3);lean+=((G.stun>0?0:-inp()*.35*Math.min(1,G.v/10))-lean)*Math.min(1,dt*6);
     const dx=Math.sin(camA),dz=Math.cos(camA),air=G.air>0&&G.airT?4*G.airT*1.6*(G.air/G.airT)*(1-G.air/G.airT):0;
-    const ry=hgt(G.x,G.y)+air,show=G.st==='menu';let V;
+    const ry=hgt(G.x,G.y)+.3+air,show=G.st==='menu';let V;
     if(show){const o=performance.now()/2600+2.6;V=look([G.x+Math.sin(o)*4,ry+2,-G.y+Math.cos(o)*4],[G.x,ry+.2,-G.y])}
-    else{const ex=G.x-dx*5.6,ez=G.y-dz*5.6,ey=Math.max(hgt(ex,ez)+2,ry+2)+air*.4,tx=G.x+dx*6,tz=G.y+dz*6;V=look([ex,ey,-ez],[tx,hgt(tx,tz)+.6+air*.5,-tz])}
-    const P=persp(1.05,W/H,.3,2500);
+    else{const ex=G.x-dx*5.6,ez=G.y-dz*5.6,ey=Math.max(hgt(ex,ez)+2.3,ry+2.2)+air*.4,tx=G.x+dx*6,tz=G.y+dz*6;V=look([ex,ey,-ez],[tx,hgt(tx,tz)+.6+air*.5,-tz])}
+    const P=persp(1.05,W/H,.5,16000);
     gl.uniformMatrix4fv(loc.P,false,P);gl.uniformMatrix4fv(loc.V,false,V);
-    const l=[-.35,.85,.4],ll=Math.hypot(...l);gl.uniform3fv(loc.L,l.map(v=>v/ll));gl.uniform3fv(loc.FC,[.875,.918,.957]);
-    const fn=gog?60-r.snow*30:6,ff=gog?320-r.snow*140:48;
+    const l=[-.35,.85,.4],ll=Math.hypot(...l);gl.uniform3fv(loc.L,l.map(v=>v/ll));gl.uniform3fv(loc.FC,hex(TH[S.r].sky[2]));gl.uniform3fv(loc.LC,TH[S.r].lc);
+    const fn=gog?150-r.snow*80:8,ff=gog?2600-r.snow*1300:75;
     dm(MM,T(G.x*.3,ry-60,-G.y-820),gog?200:0,gog?3200:700);
-    dm(MW,I,fn,ff);
+    dm(MW,I,fn,ff);if(MP){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-4);dm(MP,I,fn,ff);gl.disable(gl.POLYGON_OFFSET_FILL)}
     const t=performance.now()/600;
-    for(const o of O){if(o.y<G.y-5)continue;if(o.y>G.y+ff+20)break;if(o.done)continue;if(o.t==='flake')dm(MF,mul(T(o.x,hgt(o.x,o.y)+.9+Math.sin(t+o.y)*.15,-o.y),RY(t+o.x)),fn,ff);else if(o.t==='bun')dm(MB,mul(T(o.x,hgt(o.x,o.y)+.5,-o.y),RY(t)),fn,ff)}
+    for(const o of FL){if(o.done||Math.abs(o.s-(G.s||0))>400)continue;dm(MF,mul(T(o.x,hgt(o.x,o.y)+1.1+Math.sin(t+o.s)*.15,-o.y),RY(t+o.x)),fn,ff)}
     const th=G.st==='play'&&G.stun<=0&&G.air<=0?(G.th||0):0,bdq=S.g==='board',eg=(edgeNow()==='toe'?-1:1)*(S.st==='goofy'?-1:1);skid+=((th<0?(bdq?eg*1.35*Math.min(1,-th*1.6):-th*.9):0)-skid)*Math.min(1,dt*6);etilt+=((th<0&&bdq?eg*.32*Math.min(1,-th*1.6):0)-etilt)*Math.min(1,dt*6);crouch+=((th>0?.12*th:0)-crouch)*Math.min(1,dt*6);
-    const sl0=SLP(),n0=Math.hypot(1,sl0);let M=mul(mul(T(G.x,ry+.03,-G.y),new Float32Array([1,0,0,0,0,1/n0,-sl0/n0,0,0,sl0/n0,1/n0,0,0,0,0,1])),RY(-G.a+skid));M=mul(M,new Float32Array([1,0,0,0,0,1-crouch,0,0,0,0,1,0,0,0,0,1]));M=mul(M,RZ(G.stun>0?1.45:lean+etilt));if(G.stun>0)M=mul(M,T(0,.2,0));
-    {const sl=SLP(),nn=Math.hypot(1,sl),gy=hgt(G.x,G.y)+.012,ss=air>0?Math.max(.4,1-air*.25):1,c=Math.cos(-G.a+skid),s=Math.sin(-G.a+skid);
-     const SM=mul(new Float32Array([1,0,0,0,0,1/nn,-sl/nn,0,0,sl/nn,1/nn,0,G.x,gy,-G.y,1]),new Float32Array([c*ss,0,-s*ss,0,0,1,0,0,s*ss,0,c*ss,0,0,0,0,1]));gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-8);dm(MSH,SM,fn,ff);gl.disable(gl.POLYGON_OFFSET_FILL)}
+    const gx=(hgt(G.x+1.5,G.y)-hgt(G.x-1.5,G.y))/3,gyy=(hgt(G.x,G.y+1.5)-hgt(G.x,G.y-1.5))/3,nl=Math.hypot(gx,1,gyy),nv=[-gx/nl,1/nl,gyy/nl],xl=Math.hypot(nv[1],nv[0]),xv=[nv[1]/xl,-nv[0]/xl,0],zv=[xv[1]*nv[2]-xv[2]*nv[1],xv[2]*nv[0]-xv[0]*nv[2],xv[0]*nv[1]-xv[1]*nv[0]],NBM=new Float32Array([...xv,0,...nv,0,...zv,0,0,0,0,1]);
+    let M=mul(mul(T(G.x,ry+.33,-G.y),NBM),RY(-G.a+skid));M=mul(M,new Float32Array([1,0,0,0,0,1-crouch,0,0,0,0,1,0,0,0,0,1]));M=mul(M,RZ(G.stun>0?1.45:lean+etilt));if(G.stun>0)M=mul(M,T(0,.2,0));
+    {const gy=hgt(G.x,G.y)+.31,ss=air>0?Math.max(.4,1-air*.25):1,c=Math.cos(-G.a+skid),s=Math.sin(-G.a+skid);
+     const SM=mul(mul(T(G.x,gy,-G.y),NBM),new Float32Array([c*ss,0,-s*ss,0,0,1,0,0,s*ss,0,c*ss,0,0,0,0,1]));gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-8);dm(MSH,SM,fn,ff);gl.disable(gl.POLYGON_OFFSET_FILL)}
     {const PV=mul(P,V),q=[G.x,ry,-G.y,1],o=[0,1,2,3].map(r=>PV[r]*q[0]+PV[4+r]*q[1]+PV[8+r]*q[2]+PV[12+r]*q[3]);feet=o[3]>0?[(o[0]/o[3]*.5+.5)*W,(1-(o[1]/o[3]*.5+.5))*H,th<0&&G.v>2.5?-th:0]:null}
     gl.depthMask(false);dm(MR,M,fn,ff,{ow:.024,ol:1});gl.depthMask(true);dm(MR,M,fn,ff,{to:1});
   }
+  drawMini();
   c2.setTransform(dpr,0,0,dpr,0,0);c2.clearRect(0,0,W,H);
   if(feet&&feet[2]>0&&G.st==='play')for(let i=0;i<4;i++)spray.push({x:feet[0]+(Math.random()-.5)*40,y:feet[1],vx:(Math.random()-.5)*160,vy:-60-Math.random()*140*feet[2],l:.55});
   for(let i=spray.length-1;i>=0;i--){const p=spray[i];p.l-=dt;if(p.l<=0){spray.splice(i,1);continue}p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c2.fillStyle=`rgba(255,255,255,${Math.min(1,p.l*2)})`;c2.beginPath();c2.arc(p.x,p.y,2.5+p.l*4,0,7);c2.fill()}
@@ -466,7 +588,7 @@ function draw(dt){
 buildSmall();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G.st==='play')step(dt);inp();if(W)draw(dt);requestAnimationFrame(loop)}
-ui();gen();reset();menu('start');requestAnimationFrame(loop);
+R.forEach(r=>{r.d=r.d.split('。遊戲中')[0].split('。')[0]+'。'});ui();menu('start');requestAnimationFrame(loop);loadResort(S.r);
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
